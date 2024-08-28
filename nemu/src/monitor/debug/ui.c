@@ -8,6 +8,7 @@
 #include <readline/history.h>
 
 void cpu_exec(uint32_t);
+void display_reg();
 
 
 /* We use the `readline' library to provide more flexibility to read from stdin. */
@@ -68,7 +69,8 @@ static struct {
 	{ "q", "Exit NEMU", cmd_q },
 
 	/* TODO: Add more commands */
-	{"si","Single step",cmd_si}
+	{"si","Single step",cmd_si},
+	{"info", "info r - print register values; info w - show watch point state", cmd_info}
 	
 
 };
