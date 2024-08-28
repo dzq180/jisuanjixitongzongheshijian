@@ -72,7 +72,7 @@ static int cmd_x(char *args){
 	N1++;
 	int i;
 	for( i = 0; i < N1; i++){
-		printf("0x%08x",expr + i * 16);
+		printf("0x%08x: ",expr + i * 16);
 		int i1;
 		if(N2 == 0 || i < N1 - 1){
 			for(i1 = 0; i1 < 4;i1++){
