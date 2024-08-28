@@ -68,7 +68,7 @@ static struct {
 	{ "q", "Exit NEMU", cmd_q },
 
 	/* TODO: Add more commands */
-	{"si","Single step",cmd_si},
+	{"si","Single step",cmd_si}
 	
 
 };
