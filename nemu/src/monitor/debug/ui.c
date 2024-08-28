@@ -64,16 +64,21 @@ static int cmd_info(char *args){
 
 //扫描内存
 static int cmd_x(char *args){
-	if(args == NULL){
-		printf("Wrong Command!\n");
-		return 0;
-	}
-	int num,exprs;
-	sscanf(args,"%d%x",&num,&exprs);
+	char *N = strtok(NULL," ");
+	char *EXPR = strtok(NULL, " ");
+	int len;
+	lnaddr_t address;
+
+	sscanf(N, "%d", &len);
+	sscanf(EXPR, "%x" , &address);
+
+	printf("0x%x: ", address);
 	int i;
-	for(i = 0; i < num; i++){
-		printf("0x%8x  0x%x\n",exprs + i * 32, swaddr_read(exprs + i * 32, 32));
+	for(i = 0; i < len; i++){
+		printf("%08x ",lnaddr_read(address,4));
+		address += 4;
 	}
+	printf("\n");
 	return 0;
 }
 
