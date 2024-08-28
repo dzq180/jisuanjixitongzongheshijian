@@ -63,7 +63,32 @@ static int cmd_info(char *args){
 }
 
 //扫描内存
-
+static int cmd_x(char *args){
+	char *arg1 = strtok(NULL," ");
+	char *arg2 = strtok(NULL," ");
+	if(arg1 == NULL || arg2 == NULL){
+		printf("x N EXPR\n");
+		return 0;
+	}
+	int n = atoi(arg1);
+	bool success = true;
+	uint32_t addr = strtoul(arg2, NULL, 16);
+	if(!success){
+		printf("Invalid expression\n");
+		return 0;
+	}
+	int i = 0;
+	for(i = 0; i < n; i++){
+		printf("0x%08x: ", addr);
+		int j = 0;
+		for(j = 0; j < 4; j++){
+			printf("0x%02x ", swaddr_read(addr + j,1));
+		}
+		printf("\n");
+		addr += 4;
+	}
+	return 0;
+}
 
 static int cmd_c(char *args) {
 	cpu_exec(-1);
@@ -87,7 +112,8 @@ static struct {
 
 	/* TODO: Add more commands */
 	{"si","Single step",cmd_si},
-	{"info", "Print the state of the register or monitor", cmd_info}
+	{"info", "Print the state of the register or monitor", cmd_info},
+	{"x","Scan memory", cmd_x}
 	
 
 };
