@@ -8,6 +8,7 @@
 #include <readline/history.h>
 
 void cpu_exec(uint32_t);
+void display_reg();
 
 /* We use the `readline' library to provide more flexibility to read from stdin. */
 char* rl_gets() {
@@ -26,6 +27,25 @@ char* rl_gets() {
 
 	return line_read;
 }
+
+//添加函数,单步执行
+static int cmd_si(char *args)
+{
+	char *arg = strtok(NULL," ");
+	int i = 1;
+
+	if(arg != NULL)
+	sscanf(arg, "%d", &i);
+
+	cpu_exec(i);
+	return 0;
+}
+
+//打印寄存器
+
+
+//扫描内存
+
 
 static int cmd_c(char *args) {
 	cpu_exec(-1);
@@ -48,6 +68,8 @@ static struct {
 	{ "q", "Exit NEMU", cmd_q },
 
 	/* TODO: Add more commands */
+	{"si","Single step",cmd_si},
+	
 
 };
 
