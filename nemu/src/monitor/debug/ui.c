@@ -64,31 +64,15 @@ static int cmd_info(char *args){
 
 //扫描内存
 static int cmd_x(char *args){
-	char *arg = strtok(NULL," ");
-	int n;
-	swaddr_t addr;
+	if(args == NULL){
+		printf("Wrong Command!\n");
+		return 0;
+	}
+	int num,exprs;
+	sscanf(args,"%d%x",&num,&exprs);
 	int i;
-
-	if(arg != NULL){
-		sscanf(arg, "%d", &n);
-
-		bool success;
-		addr = expr(arg + strlen(arg) + 1, &success);
-		if(success){
-			for(i = 0; i < n; i++){
-				if(i % 4 == 0){
-					printf("0x%08x: ", addr);
-				}
-
-				printf("0x%08x ", swaddr_read(addr, 4));
-				addr += 4;
-				if(i % 4 == 3){
-					printf("\n");
-				}
-			}
-			printf("\n");
-		}
-		else{printf("Bad expression\n");}
+	for(i = 0; i < num; i++){
+		printf("0x%8x  0x%x\n",exprs + i * 32, swaddr_read(exprs + i * 32, 32));
 	}
 	return 0;
 }
