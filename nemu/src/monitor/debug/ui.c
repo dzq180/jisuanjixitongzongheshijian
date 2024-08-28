@@ -88,7 +88,7 @@ static struct {
 
 	/* TODO: Add more commands */
 	{"si","Single step",cmd_si},
-	{"info", "info r - print register values; info w - show watch point state", cmd_info}
+	{"info", "Print the state of the register or monitor", cmd_info}
 	
 
 };
