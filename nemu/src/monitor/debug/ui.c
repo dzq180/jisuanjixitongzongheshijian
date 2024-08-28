@@ -64,25 +64,28 @@ static int cmd_info(char *args){
 
 //扫描内存
 static int cmd_x(char *args){
-	int i,N;
-	char *num = strtok(NULL," ");
-	char *EXPR = strtok(NULL,"\n");
-	bool success = false;
-	swaddr_t addr;
-	sscanf(num,"%d",&N);
-	addr = expr(EXPR, &success);
-	for(i = 1; i <= N; i++){
-		if(i % 4 == 1)
-		printf("0x%08x:", addr);
-
-		printf(" %08x",swaddr_read(addr,4));
-		addr += 4;
-		if(i % 4 == 0)
+	int NO;
+	int expr;
+	sscanf(args,"%d%x",&NO,&expr);
+	int N1 = NO / 4,N2 = NO % 4;
+	if(N2 != 0)
+	N1++;
+	int i;
+	for( i = 0; i < N1; i++){
+		printf("0x%08x",expr + i * 16);
+		int i1;
+		if(N2 == 0 || i < N1 - 1){
+			for(i1 = 0; i1 < 4;i1++){
+				printf("\t0x%08x",swaddr_read(expr + i1 * 4 + i * 16, 4));
+			}
+		}
+		else{
+			for(i1 = 0; i1 < N2;i1++){
+				printf("\t0x%08x",swaddr_read(expr + i1 * 4 + i * 16, 4));
+			}
+		}
 		printf("\n");
 	}
-	if(N/4 != 0 || N < 4)
-	printf("\n");
-
 	return 0;
 }
 
