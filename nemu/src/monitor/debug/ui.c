@@ -43,7 +43,25 @@ static int cmd_si(char *args)
 }
 
 //打印寄存器
+static int cmd_info(char *args){
+	char *arg = strtok(NULL, " ");
+	if(arg == NULL){
+		printf("please input 'info r' or 'info w'\n");
+		return 0;
+	}
+	if(strcmp(arg,"r") == 0){
 
+		printf("eax\t0x%08x\n", cpu.eax);
+		printf("ecx\t0x%08x\n", cpu.ecx);
+		printf("edx\t0x%08x\n", cpu.edx);
+		printf("ebx\t0x%08x\n", cpu.ebx);
+		printf("esp\t0x%08x\n", cpu.esp);
+		printf("ebp\t0x%08x\n", cpu.ebp);
+		printf("esi\t0x%08x\n", cpu.esi);
+		printf("edi\t0x%08x\n", cpu.edi);
+	}
+	return 0;
+}
 
 //扫描内存
 
