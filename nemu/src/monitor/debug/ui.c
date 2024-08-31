@@ -89,7 +89,16 @@ static int cmd_x(char *args){
 	return 0;
 }
 
-
+//表达式求值
+static int cmd_p(char *args){
+	bool success;
+	if(args){
+		uint32_t r = expr(args, &success);
+		if(success){printf("0x%08x(%d)\n", r, r);}
+		else{printf("Bad expression\n");}
+	}
+	return 0;
+}
 
 static int cmd_c(char *args) {
 	cpu_exec(-1);
@@ -114,7 +123,8 @@ static struct {
 	/* TODO: Add more commands */
 	{"si","Single step",cmd_si},
 	{"info", "Print the state of the register or monitor", cmd_info},
-	{"x","Examine memory", cmd_x}
+	{"x","Examine memory", cmd_x},
+	{"p", "Evaluate the value of expression", cmd_p}
 	
 
 };
