@@ -73,21 +73,23 @@ static int cmd_x(char *args){
 	int i;
 	for( i = 0; i < N1; i++){
 		printf("0x%08x: ",expr + i * 16);
-		int i1;
+		int j;
 		if(N2 == 0 || i < N1 - 1){
-			for(i1 = 0; i1 < 4;i1++){
-				printf("\t0x%08x",swaddr_read(expr + i1 * 4 + i * 16, 4));
+			for(j = 0; j < 4; j++){
+				printf("\t0x%08x",swaddr_read(expr + j * 4 + i * 16, 4));
 			}
 		}
 		else{
-			for(i1 = 0; i1 < N2;i1++){
-				printf("\t0x%08x",swaddr_read(expr + i1 * 4 + i * 16, 4));
+			for(j = 0; j < N2; j++){
+				printf("\t0x%08x",swaddr_read(expr + j * 4 + i * 16, 4));
 			}
 		}
 		printf("\n");
 	}
 	return 0;
 }
+
+
 
 static int cmd_c(char *args) {
 	cpu_exec(-1);
