@@ -169,6 +169,27 @@ static int find_dominated_op(int s, int e, bool *success){
 	return dominated_op;
 }
 
+bool check_parentheses(int p, int q){
+	if(tokens[p].type != '(' || tokens[q].type != ')')
+	return false;
+
+	int l = p, r = q;
+	while(l < r){
+		if(tokens[l].type == '('){
+			if(tokens[r].type == ')'){
+				l++;
+				r--;
+				continue;
+			}
+			else{r--;}
+		}
+		else if(tokens[l].type == ')')
+		return false;
+		else{l++;}
+	}
+	return true;
+}
+
 uint32_t get_reg_val(const char*, bool *);
 
 static uint32_t eval(int s, int e, bool *success){
