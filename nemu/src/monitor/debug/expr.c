@@ -243,6 +243,33 @@ uint32_t expr(char *e, bool *success) {
 	/* TODO: Insert codes to evaluate the expression. */
 	//panic("please implement me");
 	//return 0;
+	int i;
+	int prev_type;
+	for(i = 0; i < nr_token; i++){
+		if(tokens[i].type == '-'){
+			if(i == 0){
+				tokens[i].type = NEG;
+				continue;
+			}
+
+			prev_type = tokens[i - 1].type;
+			if(!(prev_type == ')' || prev_type == NUM || prev_type == REG)){
+				tokens[i].type = NEG;
+			}
+		}
+
+		else if(tokens[i].type == '*'){
+			if(i == 0){
+				tokens[i].type = REF;
+				continue;
+			}
+
+			prev_type = tokens[i - 1].type;
+			if(!(prev_type == ')' || prev_type == NUM || prev_type == REG)){
+				tokens[i].type = REF;
+			}
+		}
+	}
 
 	return eval(0, nr_token - 1, success);
 }
