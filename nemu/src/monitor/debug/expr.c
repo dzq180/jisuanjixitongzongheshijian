@@ -213,7 +213,7 @@ int dominant_operator(int p, int q){
 			left_bracket--;
 		}
 		if(left_bracket == 0){
-			if(tokens[i].type == NUM || tokens[i].type == NUM || tokens[i].type == REG){
+			if(tokens[i].type == NUM || tokens[i].type == REG){
 				continue;
 			}
 			else if(tokens[i].type == '*'){
