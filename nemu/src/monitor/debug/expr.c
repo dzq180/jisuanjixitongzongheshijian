@@ -170,6 +170,91 @@ static int find_dominated_op(int s, int e, bool *success) {
 	return dominated_op;
 }
 
+bool check_parentheses(int p, int q)
+//判断表达式是否被一对匹配的括号包围着，同时检查表达式的左右括号是否匹配
+{
+    int i = 0;
+	int left_bracket = 0;
+	for(i = p; i <= q; i++){
+		if(tokens[i].type == '('){
+			left_bracket++;
+		}
+		else if(tokens[i].type == ')'){
+			left_bracket--;
+		}
+		if(left_bracket < 0){
+			return -1;
+		}
+	}
+
+	if(left_bracket == 0){
+		if(tokens[p].type == '(' && tokens[q].type == ')' && check_parentheses(p + 1, q - 1) == 0){
+			return 1;
+		}
+		else{
+			return 0;
+		}
+	}
+	else{
+		return -1;
+	}
+}
+
+int dominant_operator(int p, int q){
+	int i = 0;
+	int op = 0;
+	int op_priority = -1;
+	int left_bracket = 0;
+	for(i = p; i <= q; i++){
+		if(tokens[i].type == '('){
+			left_bracket++;
+		}
+		else if(tokens[i].type == ')'){
+			left_bracket--;
+		}
+		if(left_bracket == 0){
+			if(tokens[i].type == NUM || tokens[i].type == NUM || tokens[i].type == REG){
+				continue;
+			}
+			else if(tokens[i].type == '*'){
+				op_priority = 0;
+				op = i;
+			}
+			else if(tokens[i].type == AND || tokens[i].type == OR){
+				if(op_priority != 0){
+					op_priority = 1;
+					op = i;
+				}
+			}
+			else if(tokens[i].type == EQ || tokens[i].type == NEQ){
+				if(op_priority != 0 || op_priority != 1){
+					op_priority = 2;
+					op = i;
+				}
+			}
+			else if(tokens[i].type == '+' || tokens[i].type == '-'){
+				if(op_priority != 0 || op_priority != 1 || op_priority != 2){
+					op_priority = 3;
+					op = i;
+				}
+			}
+			else if(tokens[i].type == '*' || tokens[i].type == '/'){
+				if(op_priority != 0 || op_priority != 1 || op_priority != 2 || op_priority != 3){
+					op_priority = 4;
+					op = i;
+				}
+			}
+			else if(tokens[i].type == '!'){
+				if(op_priority != 0 || op_priority != 1 || op_priority != 2 || op_priority != 3 || op_priority != 4){
+					op_priority = 5;
+					op = i;
+				}
+			}
+		}
+	}
+	return op;
+}
+
 uint32_t get_reg_val(const char*, bool *);
 
 static uint32_t eval(int s, int e, bool *success) {
