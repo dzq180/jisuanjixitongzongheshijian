@@ -202,52 +202,21 @@ bool check_parentheses(int p, int q)
 int dominant_operator(int p, int q) {
     int i;
     int op = -1;  // 初始化主导操作符的位置为-1
-    int op_priority = -1;  // 初始化操作符的优先级
-    int left_bracket = 0;  // 追踪括号的深度
+    int min_priority = 10;  // 初始化为一个比最高优先级（最低数值）更大的数值
+    int bracket_level = 0;  // 用于记录括号层次
 
     for (i = p; i <= q; i++) {
         if (tokens[i].type == '(') {
-            left_bracket++;  // 进入一个新的括号内
+            bracket_level++;  // 进入一个括号
         } else if (tokens[i].type == ')') {
-            left_bracket--;  // 退出一个括号
+            bracket_level--;  // 退出一个括号
         }
 
-        // 仅在不在括号内时处理操作符
-        if (left_bracket == 0) {
-            int curr_priority = -1;
-
-            switch (tokens[i].type) {
-                case '+':
-                case '-':
-                    curr_priority = 2;
-                    break;
-                case '*':
-                case '/':
-                case '%':
-                    curr_priority = 1;
-                    break;
-                case EQ:
-                case NEQ:
-                    curr_priority = 4;
-                    break;
-                case AND:
-                    curr_priority = 8;
-                    break;
-                case OR:
-                    curr_priority = 9;
-                    break;
-                case NEG:
-                case REF:
-                case '!':
-                    curr_priority = 0;
-                    break;
-                default:
-                    break;
-            }
-
-            // 找到优先级最低的操作符
-            if (curr_priority > op_priority) {
-                op_priority = curr_priority;
+        if (bracket_level == 0) {  // 仅在不在括号内时考虑操作符
+            int curr_priority = op_prec(tokens[i].type);
+            if (curr_priority <= min_priority) {
+                // 这里我们选择的是右结合性操作符
+                min_priority = curr_priority;
                 op = i;
             }
         }
@@ -255,6 +224,7 @@ int dominant_operator(int p, int q) {
 
     return op;
 }
+
 
 
 uint32_t get_reg_val(const char*, bool *);
