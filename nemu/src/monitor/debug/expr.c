@@ -169,35 +169,25 @@ static int find_dominated_op(int s, int e, bool *success){
 	return dominated_op;
 }
 
-bool check_parentheses(int p, int q)
-//判断表达式是否被一对匹配的括号包围着，同时检查表达式的左右括号是否匹配
-{
-    int i = 0;
-	int left_bracket = 0;
-	for(i = p; i <= q; i++){
-		if(tokens[i].type == '('){
-			left_bracket++;
-		}
-		else if(tokens[i].type == ')'){
-			left_bracket--;
-		}
-		if(left_bracket < 0){
-			return -1;
-		}
-	}
-
-	if(left_bracket == 0){
-		if(tokens[p].type == '(' && tokens[q].type == ')' && check_parentheses(p + 1, q - 1) == 0){
-			return 1;
-		}
-		else{
-			return 0;
-		}
-	}
-	else{
-		return -1;
-	}
+bool check_parentheses(int p, int q, bool *success) {
+    if (tokens[p].type == '(' && tokens[q].type == ')') {
+        int count = 0;
+		int i;
+        for ( i = p; i <= q; i++) {
+            if (tokens[i].type == '(') count++;
+            if (tokens[i].type == ')') count--;
+            if (count < 0) {
+                *success = false;
+                return false;  // 不匹配
+            }
+        }
+        if (count == 0) return true;  // 完全匹配
+        *success = false;
+        return false;  // 括号数量不匹配
+    }
+    return false;  // 不以括号开头或结尾
 }
+
 
 int dominant_operator(int p, int q) {
     int op = -1;  // 记录主导操作符的位置
