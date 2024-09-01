@@ -169,25 +169,29 @@ static int find_dominated_op(int s, int e, bool *success){
 	return dominated_op;
 }
 
-bool check_parentheses(int p, int q){
-	if(tokens[p].type != '(' || tokens[q].type != ')')
-	return false;
+bool check_parentheses(int p, int q)
+//判断表达式是否被一对匹配的括号包围着，同时检查表达式的左右括号是否匹配
+{
+    if(tokens[p].type != '('  || tokens[q].type != ')')
+        return false;
+    int l = p , r = q;
+    while(l < r)
+    {
+        if(tokens[l].type == '('){
+            if(tokens[r].type == ')')
+            {
+                l ++ , r --;
+                continue;
+            }
 
-	int l = p, r = q;
-	while(l < r){
-		if(tokens[l].type == '('){
-			if(tokens[r].type == ')'){
-				l++;
-				r--;
-				continue;
-			}
-			else{r--;}
-		}
-		else if(tokens[l].type == ')')
-		return false;
-		else{l++;}
-	}
-	return true;
+            else
+                r --;
+        }
+        else if(tokens[l].type == ')')
+            return false;
+        else l ++;
+    }
+    return true;
 }
 
 uint32_t get_reg_val(const char*, bool *);
@@ -215,7 +219,7 @@ static uint32_t eval(int s, int e, bool *success){
 		return val;
 	}
 	else if(tokens[s].type == '(' && tokens[e].type == ')'){
-		return eval(s+ 1, e - 1, success);
+		return eval(s + 1, e - 1, success);
 	}
 	else{
 		int dominated_op = find_dominated_op(s,e,success);
