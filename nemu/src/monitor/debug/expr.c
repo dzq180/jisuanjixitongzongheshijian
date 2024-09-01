@@ -200,23 +200,23 @@ bool check_parentheses(int p, int q)
 }
 
 int dominant_operator(int p, int q) {
-    int i;
-    int op = -1;  // 初始化主导操作符的位置为-1
-    int min_priority = 10;  // 初始化为一个比最高优先级（最低数值）更大的数值
-    int bracket_level = 0;  // 用于记录括号层次
+    int op = -1;  // 记录主导操作符的位置
+    int min_priority = 10;  // 初始化一个比最高优先级（最低数值）更大的数值
+    int bracket_level = 0;  // 追踪括号的层次
+	int i;
 
-    for (i = p; i <= q; i++) {
+    for ( i = p; i <= q; i++) {
         if (tokens[i].type == '(') {
-            bracket_level++;  // 进入一个括号
+            bracket_level++;
         } else if (tokens[i].type == ')') {
-            bracket_level--;  // 退出一个括号
+            bracket_level--;
         }
 
-        if (bracket_level == 0) {  // 仅在不在括号内时考虑操作符
-            int curr_priority = op_prec(tokens[i].type);
-            if (curr_priority <= min_priority) {
-                // 这里我们选择的是右结合性操作符
-                min_priority = curr_priority;
+        // 仅在不在括号内时处理操作符
+        if (bracket_level == 0) {
+            int priority = op_prec(tokens[i].type);
+            if (priority <= min_priority) {
+                min_priority = priority;
                 op = i;
             }
         }
