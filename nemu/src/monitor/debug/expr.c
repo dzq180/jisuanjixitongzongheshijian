@@ -200,6 +200,7 @@ bool check_parentheses(int p, int q)
 		return false;
 		else{l++;}
 	}
+	printf("666\n");
 	return true;
 }
 
