@@ -361,7 +361,6 @@ uint32_t expr(char *e, bool *success) {
 			}
 		}
 	}
-	printf("%x",cpu.eax);
 	return eval(0, nr_token - 1, success);
 	
 }
