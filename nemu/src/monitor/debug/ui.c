@@ -100,6 +100,26 @@ static int cmd_p(char *args){
 	return 0;
 }
 
+//设置监视点
+static int cmd_w(char *args){
+	if(args){
+		int NO = set_watchpoint(args);
+		if(NO != -1){printf("Set watchpoint #%d\n", NO);}
+		else{printf("Bad expression\n");}
+	}
+	return 0;
+}
+
+//删除监视点
+static int cmd_d(char *args){
+	int NO;
+	sscanf(args, "%d", &NO);
+	if(!delete_watchpoint(NO)){
+		printf("Watchpint #%d does not exist\n", NO);
+	}
+	return 0;
+}
+
 static int cmd_c(char *args) {
 	cpu_exec(-1);
 	return 0;
@@ -124,8 +144,9 @@ static struct {
 	{"si","Single step",cmd_si},
 	{"info", "Print the state of the register or monitor", cmd_info},
 	{"x","Examine memory", cmd_x},
-	{"p", "Evaluate the value of expression", cmd_p}
-	
+	{"p", "Evaluate the value of expression", cmd_p},
+	{"w", "Set watchpoint", cmd_w},
+	{"d", "Delete watchpoint", cmd_d}
 
 };
 
