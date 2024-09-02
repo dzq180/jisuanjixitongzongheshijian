@@ -178,13 +178,23 @@ bool check_parentheses(int p, int q)
 
 	int l = p, r = q;
 	while(l < r){
+		int canshu = 0;
 		if(tokens[l].type == '('){
-			if(tokens[r].type == ')'){
+			canshu++;
+			l++;
+			if(canshu == 0){
 				l++;
 				r--;
 				continue;
 			}
-			else{r--;}
+			else if(canshu < 0){return false;}
+			else if(tokens[l].type == '('){
+				canshu++;
+			}
+			else if(tokens[l].type == ')'){
+				canshu--;
+			}
+			else{l++;}
 		}
 		else if(tokens[l].type == ')')
 		return false;
