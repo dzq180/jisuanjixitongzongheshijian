@@ -45,19 +45,14 @@ static int cmd_si(char *args)
 //打印寄存器
 static int cmd_info(char *args){
 	char *arg = strtok(NULL, " ");
-	if(arg == NULL){
-		printf("please input 'info r' or 'info w'\n");
-		return 0;
-	}
-	if(strcmp(arg,"r") == 0){
-		printf("eax\t0x%08x\t%d\n", cpu.eax,cpu.eax);
-		printf("ecx\t0x%08x\t%d\n", cpu.ecx,cpu.ecx);
-		printf("edx\t0x%08x\t%d\n", cpu.edx,cpu.edx);
-		printf("ebx\t0x%08x\t%d\n", cpu.ebx,cpu.ebx);
-		printf("esp\t0x%08x\t%d\n", cpu.esp,cpu.esp);
-		printf("ebp\t0x%08x\t%d\n", cpu.ebp,cpu.ebp);
-		printf("esi\t0x%08x\t%d\n", cpu.esi,cpu.esi);
-		printf("edi\t0x%08x\t%d\n", cpu.edi,cpu.edi);
+	
+	if(arg != NULL){
+		if(strcmp(arg, "r") == 0){
+			display_reg();
+		}
+		else if(strcmp(arg, "w") == 0){
+			list_watchpoint();
+		}
 	}
 	return 0;
 }
