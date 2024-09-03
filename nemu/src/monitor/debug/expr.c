@@ -131,38 +131,6 @@ static int op_prec(int t) {
 static inline int op_prec_cmp(int t1, int t2) {
 	return op_prec(t1) - op_prec(t2);
 }
-bool check_parentheses(int p, int q)
-//判断表达式是否被一对匹配的括号包围着，同时检查表达式的左右括号是否匹配
-{
-    if(tokens[p].type != '(' || tokens[q].type != ')')
-	return false;
-
-	int l = p, r = q;
-	while(l < r){
-		int canshu = 0;
-		if(tokens[l].type == '('){
-			canshu++;
-			l++;
-			if(canshu == 0){
-				l++;
-				r--;
-				continue;
-			}
-			else if(canshu < 0){return false;}
-			else if(tokens[l].type == '('){
-				canshu++;
-			}
-			else if(tokens[l].type == ')'){
-				canshu--;
-			}
-			else{l++;}
-		}
-		else if(tokens[l].type == ')')
-		return false;
-		else{l++;}
-	}
-	return true;
-}
 
 static int find_dominated_op(int s, int e, bool *success) {
 	int i;
@@ -202,8 +170,38 @@ static int find_dominated_op(int s, int e, bool *success) {
 	return dominated_op;
 }
 
+bool check_parentheses(int p, int q)
+//判断表达式是否被一对匹配的括号包围着，同时检查表达式的左右括号是否匹配
+{
+    if(tokens[p].type != '(' || tokens[q].type != ')')
+	return false;
 
-
+	int l = p, r = q;
+	while(l < r){
+		int canshu = 0;
+		if(tokens[l].type == '('){
+			canshu++;
+			l++;
+			if(canshu == 0){
+				l++;
+				r--;
+				continue;
+			}
+			else if(canshu < 0){return false;}
+			else if(tokens[l].type == '('){
+				canshu++;
+			}
+			else if(tokens[l].type == ')'){
+				canshu--;
+			}
+			else{l++;}
+		}
+		else if(tokens[l].type == ')')
+		return false;
+		else{l++;}
+	}
+	return true;
+}
 
 int dominant_operator(int p, int q){
 	int i = 0;
