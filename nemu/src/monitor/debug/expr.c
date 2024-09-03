@@ -8,10 +8,16 @@
 #include <stdlib.h>
 
 enum {
-	NOTYPE = 256, EQ
+	NOTYPE = 256, EQ = 4,
+	Num = 1, Resgister = 2,
+	Hex = 3, NotEQ = 5,
+	Or = 6, And = 7,
+	Zuo = 8, You = 9,
+	Leq = 10,
+	Point , Neg
+	
+	/* TODO: Add more token types  */
 
-	/* TODO: Add more token types */
-        , NUM, NEQ, OR, AND, REG, REF, NEG
 };
 
 static struct rule {
@@ -24,21 +30,27 @@ static struct rule {
 	 */
 
 	{" +",	NOTYPE},				// spaces
+
 	{"\\+", '+'},					// plus
-	{"==", EQ},						// equal
-	{"0x[0-9a-fA-F]{1,8}", NUM},			// hex
-	{"[0-9]{1,10}", NUM},					// dec
-	{"\\$[a-z]{1,31}", REG},				// register names 
-	{"-", '-'},
+	{"\\-", '-'},
 	{"\\*", '*'},
-	{"/", '/'},
-	{"%", '%'},
-	{"!=", NEQ},
-	{"&&", AND},
-	{"\\|\\|", OR},
-	{"!", '!'},
-	{"\\(", '('},
-	{"\\)", ')'} 
+	{"\\/", '/'},
+
+	{"\\(", Zuo},
+    {"\\)", You},
+	{"<=", Leq}, 
+	{"==", EQ},                      // equal
+	{"!=",NotEQ},
+
+	{"\\$[a-z]+", Resgister},
+	{"0[xX][0-9a-fA-F]+", Hex},
+	{"[0-9]+", Num},
+
+	{"\\|\\|", Or},
+	{"&&", And},
+	{"!", '!'},	
+
+
 };
 
 #define NR_REGEX (sizeof(rules) / sizeof(rules[0]) )
@@ -90,17 +102,82 @@ static bool make_token(char *e) {
 				/* TODO: Now a new token is recognized with rules[i]. Add codes
 				 * to record the token in the array `tokens'. For certain types
 				 * of tokens, some extra actions should be performed.
+				 Bad expression 
 				 */
-
+				Token tmp_token;
 				switch(rules[i].token_type) {
-                                        case NOTYPE: break;
-                                        case NUM:
-					//default: panic("please implement me");
-                                        case REG: sprintf(tokens[nr_token].str, "%.*s", substr_len, substr_start);
-					default: tokens[nr_token].type = rules[i].token_type;
-							 nr_token ++;
-				}
+					 case '+':
+                        tmp_token.type = '+';
+                        tokens[nr_token ++] = tmp_token;
+                        break;
+                    case '-':
+                        tmp_token.type = '-';
+                        tokens[nr_token ++] = tmp_token;
+                        break;
+                    case '*':
+                        tmp_token.type = '*';
+                        tokens[nr_token ++] = tmp_token;
+                        break;
+                    case '/':
+                        tmp_token.type = '/';
+                        tokens[nr_token ++] = tmp_token;
+                        break;
+                    case 256:
+                        break;
+                    case '!':
+                        tmp_token.type = '!';
+                        tokens[nr_token ++] = tmp_token;
+                        break;
+                    case 9:
+                        tmp_token.type = ')';
+                        tokens[nr_token ++] = tmp_token;
+                        break;
+                    case 8:
+                        tmp_token.type = '(';
+                        tokens[nr_token ++] = tmp_token;
+                        break;
+					 case 1: // num
+                        tokens[nr_token].type = 1;
+                        strncpy(tokens[nr_token].str, &e[position - substr_len], substr_len);
+                        nr_token ++;
+                        break;
+                    case 2: // regex
+                        tokens[nr_token].type = 2;
+                        strncpy(tokens[nr_token].str, &e[position - substr_len], substr_len);
+                        nr_token ++;
+                        break;
+                    case 3: // HEX
+                        tokens[nr_token].type = 3;
+                        strncpy(tokens[nr_token].str, &e[position - substr_len], substr_len);
+                        nr_token ++;
+                        break;
+                    case 4:
+                        tokens[nr_token].type = 4;
+                        strcpy(tokens[nr_token].str, "==");
+                        nr_token++;
+                        break;
+                    case 5:
+                        tokens[nr_token].type = 5;
+                        strcpy(tokens[nr_token].str, "!=");
+                        nr_token++;case 6:
+                        tokens[nr_token].type = 6;
+                        strcpy(tokens[nr_token].str, "||");
+                        nr_token++;
+                        break;
+                    case 7:
+                        tokens[nr_token].type = 7;
+                        strcpy(tokens[nr_token].str, "&&");
+                        nr_token++;
+                        break;
+                    case 10:
+                        tokens[nr_token].type = 10;
+                        strcpy(tokens[nr_token].str, "<=");
+                        nr_token ++;
+                        break;
 
+					default: panic("please implement me");
+					break;
+				}
 				break;
 			}
 		}
@@ -114,66 +191,8 @@ static bool make_token(char *e) {
 	return true; 
 }
 
-/*TODO: Expression evaluation*/
-
-static int op_prec(int t) {
-	switch(t) {
-		case '!': case NEG: case REF: return 0;
-		case '*': case '/': case '%': return 1;
-		case '+': case '-': return 2;
-		case EQ: case NEQ: return 4;
-		case AND: return 8;
-		case OR: return 9;
-		default: assert(0);
-	}
-}
-
-static inline int op_prec_cmp(int t1, int t2) {
-	return op_prec(t1) - op_prec(t2);
-}
-
-static int find_dominated_op(int s, int e, bool *success) {
-	int i;
-	int bracket_level = 0;
-	int dominated_op = -1;
-	for(i = s; i <= e; i ++) {
-		switch(tokens[i].type) {
-			case REG: case NUM: break;
-
-			case '(': 
-				bracket_level ++; 
-				break;
-
-			case ')': 
-				bracket_level --; 
-				if(bracket_level < 0) {
-					*success = false;
-					return 0;
-				}
-				break;
-
-			default:
-				if(bracket_level == 0) {
-					if(dominated_op == -1 || 
-							op_prec_cmp(tokens[dominated_op].type, tokens[i].type) < 0 ||
-							(op_prec_cmp(tokens[dominated_op].type, tokens[i].type) == 0 && 
-							 tokens[i].type != '!' && tokens[i].type != '~' &&
-							 tokens[i].type != NEG && tokens[i].type != REF) ) {
-						dominated_op = i;
-					}
-				}
-				break;
-		}
-	}
-
-	*success = (dominated_op != -1);
-	return dominated_op;
-}
-
-bool check_parentheses(int p, int q)
-//判断表达式是否被一对匹配的括号包围着，同时检查表达式的左右括号是否匹配
-{
-   int a;
+bool check_parentheses(int p, int q){
+	int a;
 	int j = 0, k = 0;
 	if (tokens[p].type == '(' || tokens[q].type == ')'){
 		for (a = p; a <= q; a++){
@@ -198,118 +217,202 @@ bool check_parentheses(int p, int q)
 
 int dominant_operator(int p, int q){
 	int step = 0;
-    int i;
-    int op = -1;
-    int pri = 0;
+	int i;
+	int op = -1;
+	int pri = 0;
     
-    for (i = p; i <= q; i++){
-        if (tokens[i].type == '('){
-            step++;
-        }
-        if (tokens[i].type == ')'){
-            step--;
-        }
-    
-        if (step == 0){
-        if (tokens[i].type == OR){
-            if (pri < 51){
-                op = i;
-                pri = 51;
-            }
-        } else if (tokens[i].type == AND){
-            if (pri < 50){
-                op = i;
-                pri = 50;
-            }
-        } else if (tokens[i].type == EQ || tokens[i].type == NEQ){
-            if (pri < 49){
-                op = i;
-                pri = 49;
-            }
-        } else if (tokens[i].type == '+' || tokens[i].type == '-'){
-            if (pri < 48){
-                op = i;
-                pri = 48;
-            }
-        } else if (tokens[i].type == '*' || tokens[i].type == '/'){
-            if (pri < 46){
-                op = i;
-                pri = 46;
-            }
-        }
-        else if (step < 0){
-            return -2;
-        }
-    }
-    }
-    return op;
-}
-
-uint32_t get_reg_val(const char*, bool *);
-
-static uint32_t eval(int s, int e, bool *success) {
-	if(s > e) {
-		// bad expression
-		*success = false;
-		return 0;
-	}
-	else if(s == e) {
-		// single token
-		uint32_t val;
-		switch(tokens[s].type) {
-			case REG: val = get_reg_val(tokens[s].str + 1, success);	// +1 to skip '$'
-					  if(!*success) { return 0; }
-					  break;
-
-			case NUM: val = strtol(tokens[s].str, NULL, 0); break;
-
-			default: assert(0);
+	for (i = p; i <= q; i++){
+		if (tokens[i].type == '('){
+			step++;
 		}
-
-		*success = true;
-		return val;
-	}
-	else if(tokens[s].type == '(' && tokens[e].type == ')') {
-		return eval(s + 1, e - 1, success);
-	}
-	else {
-		int dominated_op = find_dominated_op(s, e, success);
-		if(!*success) { return 0; }
-
-		int op_type = tokens[dominated_op].type;
-		if(op_type == '!' || op_type == NEG || op_type == REF) {
-			uint32_t val = eval(dominated_op + 1, e, success);
-			if(!*success) { return 0; }
-
-			switch(op_type) {
-				case '!': return !val;
-				case NEG: return -val;
-				case REF: return swaddr_read(val, 4);
-				default: assert(0);
+		if (tokens[i].type == ')'){
+			step--;
+		}
+	
+		if (step == 0){
+		if (tokens[i].type == Or){
+			if (pri < 51){
+				op = i;
+				pri = 51;
+			}
+		} else if (tokens[i].type == And){
+			if (pri < 50){
+				op = i;
+				pri = 50;
+			}
+		} else if (tokens[i].type == EQ || tokens[i].type == NotEQ){
+			if (pri < 49){
+				op = i;
+				pri = 49;
+			}
+		} else if (tokens[i].type == '+' || tokens[i].type == '-'){
+			if (pri < 48){
+				op = i;
+				pri = 48;
+			}
+		} else if (tokens[i].type == '*' || tokens[i].type == '/'){
+			if (pri < 46){
+				op = i;
+				pri = 46;
 			}
 		}
-
-		uint32_t val1 = eval(s, dominated_op - 1, success);
-		if(!*success) { return 0; }
-		uint32_t val2 = eval(dominated_op + 1, e, success);
-		if(!*success) { return 0; }
-
-		switch(op_type) {
-			case '+': return val1 + val2;
-			case '-': return val1 - val2;
-			case '*': return val1 * val2;
-			case '/': return val1 / val2;
-			case '%': return val1 % val2;
-			case EQ: return val1 == val2;
-			case NEQ: return val1 != val2;
-			case AND: return val1 && val2;
-			case OR: return val1 || val2;
-			default: assert(0);
+		else if (step < 0){
+			return -2;
 		}
 	}
+	}
+	return op;
 }
 
-/* TODO: Expression evaluation end */
+uint32_t eval(int p, int q){
+	int result = 0;
+	int op;
+	int val1, val2;
+	if (p > q){
+		assert(0);
+	} else if (p == q){
+		if (tokens[p].type == Num){
+			sscanf(tokens[p].str, "%d", &result);
+			return result;
+		} else if (tokens[p].type == Hex){
+			int i = 2;
+			while(tokens[p].str[i] != 0){
+				result *= 16;
+				result += tokens[p].str[i] < 58 ? tokens[p].str[i] - '0' : tokens[p].str[i] - 'a' + 10;
+				i++;
+			}
+		} else if (tokens[p].type == Resgister){
+			if (!strcmp(tokens[p].str, "$eax")){
+					return cpu.eax;
+				} else if (!strcmp(tokens[p].str, "$ecx")){
+					return cpu.ecx;
+				} else if (!strcmp(tokens[p].str, "$edx")){
+					return cpu.edx;
+				} else if (!strcmp(tokens[p].str, "$ebx")){
+					return cpu.ebx;
+				} else if (!strcmp(tokens[p].str, "$esp")){
+					return cpu.esp;
+				} else if (!strcmp(tokens[p].str, "$ebp")){
+					return cpu.ebp;
+				} else if (!strcmp(tokens[p].str, "$esi")){
+					return cpu.esi;
+				} else if (!strcmp(tokens[p].str, "$edi")){
+					return cpu.edi;
+				} else if (!strcmp(tokens[p].str, "$eip")){
+					return cpu.eip;
+				} else {
+					return 0;
+				}
+		} else {
+			assert(0);
+			}
+	 } else if (check_parentheses(p, q) == true){
+	 	return eval(p + 1, q - 1);
+	 } else {
+		op = dominant_operator(p, q);
+	 	if (op == -2){
+			assert(0);
+		} 
+		else if (op == -1){
+			if(tokens[p].type == Point){
+				if (!strcmp(tokens[p + 2].str, "$eax")){
+					result = swaddr_read(cpu.eax, 4);
+					return result;
+				} else if (!strcmp(tokens[p + 2].str, "$ecx")){
+					result = swaddr_read(cpu.ecx, 4);
+					return result;
+				} else if (!strcmp(tokens[p + 2].str, "$edx")){
+					result = swaddr_read(cpu.edx, 4);
+					return result;
+				} else if (!strcmp(tokens[p + 2].str, "$ebx")){
+					result = swaddr_read(cpu.ebx, 4);
+					return result;
+				} else if (!strcmp(tokens[p + 2].str, "$esp")){
+					result = swaddr_read(cpu.esp, 4);
+					return result;
+				} else if (!strcmp(tokens[p + 2].str, "$ebp")){
+					result = swaddr_read(cpu.ebp, 4);
+					return result;
+				} else if (!strcmp(tokens[p + 2].str, "$esi")){
+					result = swaddr_read(cpu.esi, 4);
+					return result;
+				} else if (!strcmp(tokens[p + 2].str, "$edi")){
+					result = swaddr_read(cpu.edi, 4);
+					return result;
+				} else if (!strcmp(tokens[p + 2].str, "$eip")){
+					result = swaddr_read(cpu.eip, 4);
+					return result;
+				}
+			}
+			else if (tokens[p].type == Neg){
+				sscanf(tokens[q].str, "%d", &result);
+				return -result;
+			}
+			else if (tokens[p].type == '!'){
+				sscanf(tokens[q].str, "%d", &result);
+				return !result;
+			} 
+			else if (tokens[p].type == Resgister) {
+				if (!strcmp(tokens[p].str, "$eax")){
+					result = cpu.eax;
+					return result;
+				} else if (!strcmp(tokens[p].str, "$ecx")){
+					result = cpu.ecx;
+					return result;
+				} else if (!strcmp(tokens[p].str, "$edx")){
+					result = cpu.edx;
+					return result;
+				} else if (!strcmp(tokens[p].str, "$ebx")){
+					result = cpu.ebx;
+					return result;
+				} else if (!strcmp(tokens[p].str, "$esp")){
+					result = cpu.esp;
+					return result;
+				} else if (!strcmp(tokens[p].str, "$ebp")){
+					result = cpu.ebp;
+					return result;
+				} else if (!strcmp(tokens[p].str, "$esi")){
+					result = cpu.esi;
+					return result;
+				} else if (!strcmp(tokens[p].str, "$edi")){
+					result = cpu.edi;
+					return result;
+				} else if (!strcmp(tokens[p].str, "$eip")){
+					result = cpu.eip;
+					return result;
+				} else {
+					assert(0);
+					return 0;
+				}
+			}
+		}
+		val1 = eval(p, op - 1);
+		val2 = eval(op + 1, q);
+
+		switch (tokens[op].type){
+			case '+' : return val1 + val2;	
+			case '-' : return val1 - val2;
+			case '*' : return val1 * val2;
+			case '/' : return val1 / val2;
+			case Or : return val1 || val2;
+			case And : return val1 && val2;
+			case EQ : 
+				   if (val1 == val2){
+					return 1;
+				   } else {
+					return 0;
+				   }
+			case NotEQ :
+				   if (val1 != val2){
+					return 1;
+				    } else {
+					return 0;
+				    }
+			default : assert(0);
+		}
+	 }
+	return 0;
+}
 
 uint32_t expr(char *e, bool *success) {
 	if(!make_token(e)) {
@@ -317,38 +420,20 @@ uint32_t expr(char *e, bool *success) {
 		return 0;
 	}
 
-	/* TODO: Insert codes to evaluate the expression. */
-       	//panic("please implement me");
-	//return 0;
-        /* Detect REF and NEG tokens */
+	/* TODO: Insert codes to evaluate the expression. 
+
+	*/
 	int i;
-	int prev_type;
-	for(i = 0; i < nr_token; i ++) {
-		if(tokens[i].type == '-') {
-			if(i == 0) {
-				tokens[i].type = NEG;
-				continue;
-			}
-
-			prev_type = tokens[i - 1].type;
-			if( !(prev_type == ')' || prev_type == NUM || prev_type == REG) ) {
-				tokens[i].type = NEG;
-			}
+	for (i = 0; i < nr_token; i++){
+		if (tokens[i].type == '*' && (i == 0 || (tokens[i - 1].type != Num && tokens[i - 1].type != Hex && tokens[i - 1].type != ')'))){
+			tokens[i].type = Point;
 		}
-
-		else if(tokens[i].type == '*') {
-			if(i == 0) {
-				tokens[i].type = REF;
-				continue;
-			}
-
-			prev_type = tokens[i - 1].type;
-			if( !(prev_type == ')' || prev_type == NUM || prev_type == REG) ) {
-				tokens[i].type = REF;
-			}
+		if (tokens[i].type == '-' && (i == 0 || (tokens[i - 1].type != Num && tokens[i - 1].type != Hex && tokens[i - 1].type != ')'))){
+			tokens[i].type = Neg;
 		}
 	}
-	return eval(0, nr_token - 1, success);
-	
+	return eval(0, nr_token - 1);
+	//panic("please implement me");
+	return 0;
 }
 
