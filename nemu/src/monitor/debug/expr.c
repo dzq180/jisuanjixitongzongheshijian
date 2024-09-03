@@ -173,34 +173,27 @@ static int find_dominated_op(int s, int e, bool *success) {
 bool check_parentheses(int p, int q)
 //判断表达式是否被一对匹配的括号包围着，同时检查表达式的左右括号是否匹配
 {
-   if(tokens[p].type != '(' || tokens[q].type != ')')
-	return false;
-
-	int l = p, r = q;
-	while(l < r){
-		int canshu = 0;
-		if(tokens[l].type == '('){
-			canshu++;
-			l++;
-			if(canshu == 0){
-				l++;
-				r--;
-				continue;
+   int a;
+	int j = 0, k = 0;
+	if (tokens[p].type == '(' || tokens[q].type == ')'){
+		for (a = p; a <= q; a++){
+			if (tokens[a].type == '('){
+				j++;
 			}
-			else if(canshu < 0){return false;}
-			else if(tokens[l].type == '('){
-				canshu++;
+			if (tokens[a].type == ')'){
+				k++;
 			}
-			else if(tokens[l].type == ')'){
-				canshu--;
+			if (a != q && j == k){
+				return false;
 			}
-			else{l++;}
 		}
-		else if(tokens[l].type == ')')
-		return false;
-		else{l++;}
+		if (j == k){
+				return true;
+			} else {
+				return false;
+			}
 	}
-	return true;
+	return false;
 }
 
 int dominant_operator(int p, int q){
