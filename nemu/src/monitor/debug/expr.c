@@ -204,58 +204,52 @@ bool check_parentheses(int p, int q)
 }
 
 int dominant_operator(int p, int q){
-	int i = 0;
-	int op = 0;
-	int op_priority = -1;
-	int left_bracket = 0;
-	for(i = p; i <= q; i++){
-		if(tokens[i].type == '('){
-			left_bracket++;
-		}
-		else if(tokens[i].type == ')'){
-			left_bracket--;
-		}
-		if(left_bracket == 0){
-			if(tokens[i].type == NUM || tokens[i].type == REG){
-				continue;
-			}
-			else if(tokens[i].type == '*'){
-				op_priority = 0;
-				op = i;
-			}
-			else if(tokens[i].type == AND || tokens[i].type == OR){
-				if(op_priority != 0){
-					op_priority = 1;
-					op = i;
-				}
-			}
-			else if(tokens[i].type == EQ || tokens[i].type == NEQ){
-				if(op_priority != 0 || op_priority != 1){
-					op_priority = 2;
-					op = i;
-				}
-			}
-			else if(tokens[i].type == '+' || tokens[i].type == '-'){
-				if(op_priority != 0 || op_priority != 1 || op_priority != 2){
-					op_priority = 3;
-					op = i;
-				}
-			}
-			else if(tokens[i].type == '*' || tokens[i].type == '/'){
-				if(op_priority != 0 || op_priority != 1 || op_priority != 2 || op_priority != 3){
-					op_priority = 4;
-					op = i;
-				}
-			}
-			else if(tokens[i].type == '!'){
-				if(op_priority != 0 || op_priority != 1 || op_priority != 2 || op_priority != 3 || op_priority != 4){
-					op_priority = 5;
-					op = i;
-				}
-			}
-		}
-	}
-	return op;
+	int step = 0;
+    int i;
+    int op = -1;
+    int pri = 0;
+    
+    for (i = p; i <= q; i++){
+        if (tokens[i].type == '('){
+            step++;
+        }
+        if (tokens[i].type == ')'){
+            step--;
+        }
+    
+        if (step == 0){
+        if (tokens[i].type == OR){
+            if (pri < 51){
+                op = i;
+                pri = 51;
+            }
+        } else if (tokens[i].type == AND){
+            if (pri < 50){
+                op = i;
+                pri = 50;
+            }
+        } else if (tokens[i].type == EQ || tokens[i].type == NEQ){
+            if (pri < 49){
+                op = i;
+                pri = 49;
+            }
+        } else if (tokens[i].type == '+' || tokens[i].type == '-'){
+            if (pri < 48){
+                op = i;
+                pri = 48;
+            }
+        } else if (tokens[i].type == '*' || tokens[i].type == '/'){
+            if (pri < 46){
+                op = i;
+                pri = 46;
+            }
+        }
+        else if (step < 0){
+            return -2;
+        }
+    }
+    }
+    return op;
 }
 
 uint32_t get_reg_val(const char*, bool *);
