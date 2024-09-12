@@ -54,7 +54,7 @@ clean: clean-cpp
 ##### some convinient rules #####
 
 ##### USERPROG := obj/testcase/mov
-USERPROG := obj/testcase/to-lower-case
+USERPROG := obj/testcase/matrix-mul
 ENTRY := $(USERPROG)
 
 entry: $(ENTRY)
