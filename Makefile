@@ -54,7 +54,7 @@ clean: clean-cpp
 ##### some convinient rules #####
 
 ##### USERPROG := obj/testcase/mov
-USERPROG := obj/testcase/hello-str
+USERPROG := obj/testcase/quick-sort
 ENTRY := $(USERPROG)
 
 entry: $(ENTRY)
