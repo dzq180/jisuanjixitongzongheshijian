@@ -40,6 +40,7 @@
 #include "string/rep.h"
 #include "string/scas.h"
 #include "string/stos.h"
+#include "string/lods.h"
 #include "string/movs.h"
 
 #include "misc/misc.h"
