@@ -17,6 +17,7 @@ typedef union{
 FLOAT F_mul_F(FLOAT a, FLOAT b) {
 	int64_t scale = ((int64_t)a * (int64_t)b) >> 16;
 	return scale;
+}
 
 FLOAT F_div_F(FLOAT a, FLOAT b) {
 	/* Dividing two 64-bit integers needs the support of another library
