@@ -26,25 +26,25 @@ static struct rule {
 	 * Pay attention to the precedence level of different rules.
 	 */
 
-	{" +",	NOTYPE},				// spaces
-	{"\\+", '+'},					// plus
-	{"==", EQ},						// equal
-	{"0x[0-9a-fA-F]{1,8}", NUM},			// hex
-	{"[0-9]{1,10}", NUM},					// dec
-	{"\\$[a-z]{1,31}", REG},				// register names
-	{"[a-zA-Z_]{1,31}", ID},				// identifiers 
-	{"\\+", '+'},
-	{"-", '-'},
-	{"\\*", '*'},
-	{"/", '/'},
-	{"%", '%'},
-	{"==", EQ},
-	{"!=", NEQ},
-	{"&&", AND},
-	{"\\|\\|", OR},
-	{"!", '!'},
-	{"\\(", '('},
-	{"\\)", ')'}
+		{" +",	NOTYPE},				// spaces
+		{"\\+", '+'},					// plus
+		{"==", EQ},						// equal
+		{"0x[0-9a-fA-F]{1,8}", NUM},			// hex
+		{"[0-9]{1,10}", NUM},					// dec
+		{"\\$[a-z]{1,31}", REG},				// register names
+		{"[a-zA-Z_]{1,31}", ID},				// identifiers 
+		{"\\+", '+'},
+		{"-", '-'},
+		{"\\*", '*'},
+		{"/", '/'},
+		{"%", '%'},
+		{"==", EQ},
+		{"!=", NEQ},
+		{"&&", AND},
+		{"\\|\\|", OR},
+		{"!", '!'},
+		{"\\(", '('},
+		{"\\)", ')'}
 };
 
 
