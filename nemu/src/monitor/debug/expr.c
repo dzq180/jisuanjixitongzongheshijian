@@ -45,7 +45,7 @@ static struct rule {
 		{"!", '!'},
 		{"\\(", '('},
 		{"\\)", ')'}
-};
+	};
 
 
 #define NR_REGEX (sizeof(rules) / sizeof(rules[0]) )
@@ -222,7 +222,6 @@ static uint32_t eval(int s, int e, bool *success) {
 			case REG: val = get_reg_val(tokens[s].str + 1, success);	// +1 to skip '$'
 					  if(!*success) { return 0; }
 					  break;
-
 			case NUM: val = strtol(tokens[s].str, NULL, 0); break;
 			case ID: val = look_up_symtab(tokens[s].str, success);
 					 if(!*success) { return 0; }
@@ -296,12 +295,11 @@ uint32_t expr(char *e, bool *success) {
 				tokens[i].type = NEG;
 			}
 		}
-
-		else if(tokens[i].type == '*') {
-			if(i == 0) {
-				tokens[i].type = REF;
-				continue;
-			}
+			else if(tokens[i].type == '*') {
+				if(i == 0) {
+					tokens[i].type = REF;
+					continue;
+				}
 
 			prev_type = tokens[i - 1].type;
 			if( !(prev_type == ')' || prev_type == ID || prev_type == NUM || 
