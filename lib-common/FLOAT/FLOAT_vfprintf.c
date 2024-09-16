@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include "FLOAT.h"
-
+//这个实在太难了！！！
 extern char _vfprintf_internal;
 extern char _fpmaxtostr;
 extern int __stdio_fwrite(char *buf, int len, FILE *stream);

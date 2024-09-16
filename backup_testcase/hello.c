@@ -1,5 +1,5 @@
 #include <stdio.h>
-
+//不能运行
 #include "trap.h"
 
 int main() {

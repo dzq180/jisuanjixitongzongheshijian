@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "FLOAT.h"
-
+//不能运行
 #include "trap.h"
 
 char buf[128];

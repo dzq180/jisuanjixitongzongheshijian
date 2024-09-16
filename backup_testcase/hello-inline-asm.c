@@ -1,5 +1,5 @@
 #include "trap.h"
-
+//不能运行
 const char str[] = "Hello, world!\n";
 
 int main() {
