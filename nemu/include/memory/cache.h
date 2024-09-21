@@ -8,8 +8,8 @@
 #define CACHE_L1_SET_BIT 7
 #define CACHE_L2_WAY_BIT 4
 #define CACHE_L2_SET_BIT 12
-#define CACHE_L2_CAP (4 * 1024 * 256)
-#define CACHE_L1_CAP (64 * 1024)
+#define CACHE_L2_CAP (4 * 256 * 256)
+#define CACHE_L1_CAP (64 * 256)
 
 #define CACHE_BLOCK_SIZE (1 << CACHE_BLOCK_BIT)
 #define CACHE_L1_WAY_NUM (1 << CACHE_L1_WAY_BIT)
